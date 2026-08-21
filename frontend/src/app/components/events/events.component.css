@@ -13,4 +13,156 @@
   color: #dc2626;
 }
 
-/* Add your card, form, and badge styles here */
+.search-box {
+  padding: 10px 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 15px;
+  max-width: 400px;
+}
+
+.search-box:focus {
+  outline: 2px solid #6366f1;
+  border-color: transparent;
+}
+
+.event-card {
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 20px;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+
+.event-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.event-header h2 {
+  margin: 0;
+  font-size: 20px;
+  color: #0f172a;
+}
+
+.badge.sold-out {
+  background: #fee2e2;
+  color: #b91c1c;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 4px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.event-date {
+  color: #6366f1;
+  font-size: 14px;
+  font-weight: 600;
+  margin: 6px 0 0;
+}
+
+.event-description {
+  color: #475569;
+  font-size: 15px;
+  margin: 8px 0 0;
+}
+
+.spots {
+  color: #0f172a;
+  font-size: 14px;
+  font-weight: 600;
+  margin: 10px 0 0;
+}
+
+.spots.full {
+  color: #b91c1c;
+}
+
+.spots-left {
+  color: #16a34a;
+  font-weight: 500;
+}
+
+.rsvp-form {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid #f1f5f9;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 400px;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.form-field label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #334155;
+}
+
+.form-field input {
+  padding: 8px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 15px;
+}
+
+.form-field input:focus {
+  outline: 2px solid #6366f1;
+  border-color: transparent;
+}
+
+.field-error,
+.inline-error {
+  color: #dc2626;
+  font-size: 13px;
+  margin: 0;
+}
+
+.inline-error {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  padding: 8px 12px;
+}
+
+.success-msg {
+  margin-top: 16px;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  color: #15803d;
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 15px;
+}
+
+button[type='submit'] {
+  align-self: flex-start;
+  background: #6366f1;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 24px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button[type='submit']:hover:not(:disabled) {
+  background: #4f46e5;
+}
+
+button[type='submit']:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

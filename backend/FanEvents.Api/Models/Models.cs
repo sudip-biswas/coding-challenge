@@ -9,8 +9,28 @@ public record Event(
     int MaxCapacity
 );
 
-// TODO: add the models you need, for example:
-//
-// public record EventWithCount(...);   // event + rsvp_count + spots_remaining
-// public record RsvpRequest(...);      // incoming POST body
-// public record Rsvp(...);             // a row from the rsvps table
+
+public record EventWithCount(
+    int EventId,
+    string Name,
+    string? Description,
+    DateTime EventDate,
+    int MaxCapacity,
+    int RsvpCount,
+    int SpotsRemaining
+);
+
+
+public record RsvpRequest(
+    int? EventId,
+    string? FanName,
+    string? Email
+);
+
+public record Rsvp(
+    int RsvpId,
+    int EventId,
+    string FanName,
+    string Email,
+    DateTime CreatedAt
+);
