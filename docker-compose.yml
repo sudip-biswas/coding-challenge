@@ -1,0 +1,20 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: fan_events
+      POSTGRES_USER: fanuser
+      POSTGRES_PASSWORD: fanpass
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./backend/seed.sql:/docker-entrypoint-initdb.d/seed.sql
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fanuser -d fan_events"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  db_data:

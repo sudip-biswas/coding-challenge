@@ -1,0 +1,30 @@
+<!-- events.component.html -->
+
+<div class="events-page">
+
+  <!-- Loading state -->
+  @if (isLoading) {
+    <p class="state-msg">Loading events…</p>
+  }
+
+  <!-- Error state -->
+  @if (error) {
+    <p class="state-msg error">{{ error }}</p>
+  }
+
+  <!--
+    TODO: render the list of events.
+
+    Each event card should show:
+      ✓ Name, description, date
+      ✓ Spots remaining (max_capacity - rsvp_count)  — e.g. "12 / 200 spots taken"
+      ✓ A disabled "Sold out" badge when spots_remaining === 0
+      ✓ An RSVP form with fields: Fan name, Email address, and a Submit button
+      ✓ Loading state on the button while submitting
+      ✓ Success message after a successful RSVP
+      ✓ Error message (e.g. "This event is full") when the API returns an error
+
+    You are free to structure the template however you like.
+  -->
+
+</div>

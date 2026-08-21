@@ -1,0 +1,16 @@
+.events-page {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.state-msg {
+  color: #64748b;
+  font-size: 15px;
+}
+
+.state-msg.error {
+  color: #dc2626;
+}
+
+/* Add your card, form, and badge styles here */
