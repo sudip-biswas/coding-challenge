@@ -3,18 +3,11 @@ import { ThemeService } from './theme.service';
 
 const KEY = 'fanevents.theme.v1';
 
+let systemPrefersDark = false;
+
 /** Pretends the operating system is set one way or the other. */
 function fakeSystemPreference(prefersDark: boolean): void {
-  spyOn(window, 'matchMedia').and.returnValue({
-    matches: prefersDark,
-    media: '(prefers-color-scheme: dark)',
-    addEventListener: () => {},
-    removeEventListener: () => {},
-    addListener: () => {},
-    removeListener: () => {},
-    onchange: null,
-    dispatchEvent: () => false
-  } as unknown as MediaQueryList);
+  systemPrefersDark = prefersDark;
 }
 
 function create(): ThemeService {
@@ -28,6 +21,20 @@ describe('ThemeService', () => {
     localStorage.removeItem(KEY);
     document.documentElement.removeAttribute('data-theme');
     TestBed.resetTestingModule();
+
+    // One spy for the whole spec, reading a value each test can change — the
+    // service is constructed more than once per test to simulate reloads.
+    systemPrefersDark = false;
+    spyOn(window, 'matchMedia').and.callFake(() => ({
+      get matches() { return systemPrefersDark; },
+      media: '(prefers-color-scheme: dark)',
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      addListener: () => {},
+      removeListener: () => {},
+      onchange: null,
+      dispatchEvent: () => false
+    } as unknown as MediaQueryList));
   });
 
   afterEach(() => {

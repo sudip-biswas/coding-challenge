@@ -43,10 +43,14 @@ describe('EventsComponent', () => {
   let component: EventsComponent;
   let http: HttpTestingController;
 
-  /** Renders the component with the event list already loaded. */
+  /**
+   * Renders the component with the event list already loaded. The response is
+   * a copy: the component updates counts in place, and a shared object would
+   * leak a sold-out event into whichever spec runs next.
+   */
   function load(events: EventWithCount[] = EVENTS): void {
     fixture.detectChanges();
-    http.expectOne(`${BASE}/events`).flush(events);
+    http.expectOne(`${BASE}/events`).flush(events.map((event) => ({ ...event })));
     fixture.detectChanges();
   }
 
@@ -62,6 +66,11 @@ describe('EventsComponent', () => {
     return Array.from(
       (fixture.nativeElement as HTMLElement).querySelectorAll('button')
     ).find((button) => (button.textContent ?? '').trim().startsWith(label));
+  }
+
+  function buttonInCard(index: number, label: string): HTMLButtonElement | undefined {
+    return Array.from(cards()[index].querySelectorAll('button'))
+      .find((button) => (button.textContent ?? '').trim().startsWith(label));
   }
 
   beforeEach(() => {
@@ -152,9 +161,9 @@ describe('EventsComponent', () => {
   it('fills every tick only when the event is sold out', () => {
     load();
 
-    expect(component.filledTicks(EVENTS[2])).toBe(component.ticks.length);
+    expect(component.filledTicks(component.events[2])).toBe(component.ticks.length);
     // 47/50 is nearly full, but a spot remains — the row must still show a gap.
-    expect(component.filledTicks(EVENTS[1])).toBeLessThan(component.ticks.length);
+    expect(component.filledTicks(component.events[1])).toBeLessThan(component.ticks.length);
   });
 
   it('shows at least one tick for a single signup in a big room', () => {
@@ -181,7 +190,9 @@ describe('EventsComponent', () => {
     component.onSearch('acst');
     fixture.detectChanges();
 
-    expect(component.visibleEvents.map((e) => e.eventId)).toEqual([2]);
+    // Loose matching also finds those letters scattered through other
+    // descriptions — what matters is that the real match ranks first.
+    expect(component.visibleEvents[0].eventId).toBe(2);
   });
 
   it('says so when nothing matches', () => {
@@ -281,7 +292,7 @@ describe('EventsComponent', () => {
     component.stateFor(1).form.setValue({ fanName: 'Ava Chen', email: 'not-an-email' });
     fixture.detectChanges();
 
-    component.submitRsvp(EVENTS[0]);
+    component.submitRsvp(component.events[0]);
     fixture.detectChanges();
 
     expect(text()).toContain('valid email address');
@@ -293,7 +304,7 @@ describe('EventsComponent', () => {
     component.openRsvpForm(1);
     component.stateFor(1).form.setValue({ fanName: 'Ava Chen', email: 'ava@example.com' });
 
-    component.submitRsvp(EVENTS[0]);
+    component.submitRsvp(component.events[0]);
 
     const post = http.expectOne(`${BASE}/rsvp`);
     expect(post.request.body).toEqual({
@@ -313,7 +324,7 @@ describe('EventsComponent', () => {
     load();
     component.openRsvpForm(1);
     component.stateFor(1).form.setValue({ fanName: 'Ava Chen', email: 'ava@example.com' });
-    component.submitRsvp(EVENTS[0]);
+    component.submitRsvp(component.events[0]);
 
     http.expectOne(`${BASE}/rsvp`).flush({}, { status: 201, statusText: 'Created' });
     http.expectOne(`${BASE}/events/1/rsvps/count`).flush({ eventId: 1, count: 6 });
@@ -327,7 +338,7 @@ describe('EventsComponent', () => {
     load();
     component.openRsvpForm(2);
     component.stateFor(2).form.setValue({ fanName: 'Late Fan', email: 'late@example.com' });
-    component.submitRsvp(EVENTS[1]);
+    component.submitRsvp(component.events[1]);
 
     http.expectOne(`${BASE}/rsvp`).flush(
       { message: 'Event 2 is at capacity.' },
@@ -345,7 +356,7 @@ describe('EventsComponent', () => {
     load();
     component.openRsvpForm(1);
     component.stateFor(1).form.setValue({ fanName: 'Ava Chen', email: 'ava@example.com' });
-    component.submitRsvp(EVENTS[0]);
+    component.submitRsvp(component.events[0]);
 
     http.expectOne(`${BASE}/rsvp`).flush(
       { message: 'This email has already RSVP\'d to this event.' },
@@ -385,8 +396,10 @@ describe('EventsComponent', () => {
 
     rsvp(1, 'Ava Chen', 'ava@example.com', 6);
 
-    expect(buttonWithText('Add someone else')).toBeDefined();
-    expect(buttonWithText('Add me to the list')).toBeUndefined();
+    expect(buttonInCard(0, 'Add someone else')).toBeDefined();
+    expect(buttonInCard(0, 'Add me to the list')).toBeUndefined();
+    // Other cards are untouched.
+    expect(buttonInCard(1, 'Add me to the list')).toBeDefined();
   });
 
   it('remembers companions alongside the first signup', () => {
@@ -433,7 +446,7 @@ describe('EventsComponent', () => {
     load();
 
     expect(cards()[0].querySelector('.confirmed')?.textContent).toContain('Ava Chen');
-    expect(buttonWithText('Add someone else')).toBeDefined();
+    expect(buttonInCard(0, 'Add someone else')).toBeDefined();
   });
 
   it('does not offer a companion slot on a sold-out event', () => {

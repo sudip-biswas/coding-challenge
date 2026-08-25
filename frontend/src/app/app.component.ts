@@ -31,7 +31,7 @@ import { ThemeService } from './services/theme.service';
               <div id="my-rsvps-panel" class="panel">
                 @if (storage.groups().length === 0) {
                   <p class="panel-empty">
-                    Nothing yet. Add yourself to a list and it will show up here.
+                    Nothing yet. Add yourself to a list and it shows up here.
                   </p>
                 } @else {
                   @for (group of storage.groups(); track group.eventId) {
@@ -54,10 +54,6 @@ import { ThemeService } from './services/theme.service';
                       </ul>
                     </div>
                   }
-
-                  <button type="button" class="panel-clear" (click)="clearAll()">
-                    Clear all from this device
-                  </button>
                 }
               </div>
             }
@@ -234,23 +230,6 @@ import { ThemeService } from './services/theme.service';
 
     .panel-when { color: var(--muted); white-space: nowrap; }
 
-    .panel-clear {
-      margin-top: 14px;
-      background: none;
-      border: 0;
-      padding: 0;
-      font-family: var(--mono);
-      font-size: 0.66rem;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--muted);
-      cursor: pointer;
-      text-decoration: underline;
-      text-underline-offset: 3px;
-    }
-
-    .panel-clear:hover { color: var(--accent); }
-
     /* ─── Theme toggle ─────────────────────────────────────────────────── */
 
     .theme-toggle {
@@ -308,11 +287,6 @@ export class AppComponent {
 
   @HostListener('document:keydown.escape')
   onEscape(): void {
-    this.panelOpen = false;
-  }
-
-  clearAll(): void {
-    this.storage.clearAll();
     this.panelOpen = false;
   }
 }

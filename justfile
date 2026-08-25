@@ -91,6 +91,14 @@ web:
 web-build:
     npm --prefix {{web_dir}} run build
 
+# Run the frontend unit tests once, headless
+web-test:
+    npm --prefix {{web_dir}} test
+
+# Run the frontend tests and re-run them on every change
+web-test-watch:
+    npm --prefix {{web_dir}} run test:watch
+
 # Regenerate frontend/src/environments/environment.ts from .env
 web-env:
     npm --prefix {{web_dir}} run env
@@ -100,8 +108,8 @@ web-env:
 # Build both halves
 build: api-build web-build
 
-# What CI would run: build, test, build the frontend
-check: api-build test web-build
+# What CI would run: build and test both halves
+check: api-build test web-test web-build
 
 # Remove build output
 clean:

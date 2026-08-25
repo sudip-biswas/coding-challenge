@@ -106,10 +106,17 @@
           }
         </div>
 
-        <!-- Kept on this device, so a refresh does not lose the confirmation -->
+        <!-- Whatever the API said went wrong: full, already listed, offline.
+             Lives outside the form, so a 409 that sells the event out still
+             explains itself after the form is gone. -->
+        @if (state.errorMessage) {
+          <p class="notice error" role="alert">{{ state.errorMessage }}</p>
+        }
+
+        <!-- Remembered locally, so a refresh does not lose the confirmation -->
         @if (hasConfirmations(event.eventId)) {
           <div class="confirmed">
-            <p class="mono confirmed-title">On the list from this device</p>
+            <p class="mono confirmed-title">Your RSVPs</p>
 
             <ul class="confirmed-names">
               @for (record of confirmationsFor(event.eventId); track $index) {
@@ -163,11 +170,6 @@
                 }
               </div>
             </div>
-
-            <!-- Whatever the API said went wrong: full, already listed, offline -->
-            @if (state.errorMessage) {
-              <p class="notice error" role="alert">{{ state.errorMessage }}</p>
-            }
 
             <div class="form-actions">
               <button type="submit" class="button" [disabled]="state.isSubmitting">
