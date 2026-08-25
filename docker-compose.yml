@@ -1,17 +1,19 @@
+# Values come from the .env file next to this one (Compose reads it automatically).
+# Copy .env.example to .env before running.
 services:
   db:
     image: postgres:16
     environment:
-      POSTGRES_DB: fan_events
-      POSTGRES_USER: fanuser
-      POSTGRES_PASSWORD: fanpass
+      POSTGRES_DB: ${POSTGRES_DB:?set POSTGRES_DB in .env}
+      POSTGRES_USER: ${POSTGRES_USER:?set POSTGRES_USER in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
     ports:
-      - "5432:5432"
+      - "${POSTGRES_PORT:-5432}:5432"
     volumes:
       - ./backend/seed.sql:/docker-entrypoint-initdb.d/seed.sql
       - db_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U fanuser -d fan_events"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
       interval: 5s
       timeout: 5s
       retries: 5

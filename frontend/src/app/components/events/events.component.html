@@ -7,24 +7,186 @@
     <p class="state-msg">Loading events…</p>
   }
 
-  <!-- Error state -->
+  <!-- Error state: say what failed, then offer the way out -->
   @if (error) {
-    <p class="state-msg error">{{ error }}</p>
+    <div class="notice error" role="alert">
+      <p>{{ error }}</p>
+      <button type="button" class="button ghost" (click)="loadEvents()">Try again</button>
+    </div>
   }
 
-  <!--
-    TODO: render the list of events.
+  <!-- Empty state -->
+  @if (!isLoading && !error && events.length === 0) {
+    <p class="state-msg">No shows are on the list yet. Check back soon.</p>
+  }
 
-    Each event card should show:
-      ✓ Name, description, date
-      ✓ Spots remaining (max_capacity - rsvp_count)  — e.g. "12 / 200 spots taken"
-      ✓ A disabled "Sold out" badge when spots_remaining === 0
-      ✓ An RSVP form with fields: Fan name, Email address, and a Submit button
-      ✓ Loading state on the button while submitting
-      ✓ Success message after a successful RSVP
-      ✓ Error message (e.g. "This event is full") when the API returns an error
+  @if (!isLoading && !error && events.length > 0) {
+    <div class="search">
+      <label class="mono" for="event-search">
+        Search <span class="search-hint">— or just start typing</span>
+      </label>
+      <div class="search-field">
+        <input
+          #searchInput
+          id="event-search"
+          type="search"
+          autocomplete="off"
+          placeholder="Try &ldquo;acoustic&rdquo; or &ldquo;vip&rdquo;"
+          [value]="searchTerm"
+          (input)="onSearch($any($event.target).value)" />
+        @if (searchTerm) {
+          <button type="button" class="button ghost small" (click)="clearSearch()">Clear</button>
+        }
+      </div>
+    </div>
 
-    You are free to structure the template however you like.
-  -->
+    <p class="mono list-count">
+      @if (searchTerm) {
+        {{ visibleEvents.length }} of {{ events.length }} shows
+      } @else {
+        {{ events.length }} upcoming
+      }
+    </p>
+  }
+
+  <!-- No search results -->
+  @if (!isLoading && !error && events.length > 0 && visibleEvents.length === 0) {
+    <p class="state-msg">Nothing matches &ldquo;{{ searchTerm }}&rdquo;. Try fewer letters.</p>
+  }
+
+  <!-- Event list -->
+  @for (event of visibleEvents; track event.eventId; let i = $index) {
+    @if (stateFor(event.eventId); as state) {
+      <article
+        class="event-card"
+        [class.is-full]="isSoldOut(event)"
+        [style.animation-delay.ms]="i * 70">
+
+        <p class="mono event-date">{{ event.eventDate | date:'EEE d MMM · HH:mm' }}</p>
+
+        <div class="event-title-row">
+          <h2 class="event-name">{{ event.name }}</h2>
+          @if (isSoldOut(event)) {
+            <span class="stamp">Sold out</span>
+          }
+        </div>
+
+        @if (event.description) {
+          <p class="event-description">{{ event.description }}</p>
+        }
+
+        <!-- Capacity as a tally: one tick struck through per share of the room -->
+        <div class="meter" aria-hidden="true">
+          @for (tick of ticks; track tick) {
+            <span class="tick" [class.filled]="tick < filledTicks(event)"></span>
+          }
+        </div>
+
+        <div class="card-footer">
+          <p class="mono capacity">
+            {{ event.rsvpCount }} / {{ event.maxCapacity }} on the list
+            @if (!isSoldOut(event)) {
+              <span class="capacity-left">· {{ event.spotsRemaining }} left</span>
+            }
+          </p>
+
+          @if (isSoldOut(event)) {
+            <button type="button" class="button" disabled>The list is full</button>
+          } @else if (!state.isOpen) {
+            @if (hasConfirmations(event.eventId)) {
+              <!-- Room for company: a second name needs a second email -->
+              <button type="button" class="button" (click)="addSomeoneElse(event.eventId)">
+                Add someone else
+              </button>
+            } @else {
+              <button type="button" class="button" (click)="openRsvpForm(event.eventId)">
+                Add me to the list
+              </button>
+            }
+          }
+        </div>
+
+        <!-- Kept on this device, so a refresh does not lose the confirmation -->
+        @if (hasConfirmations(event.eventId)) {
+          <div class="confirmed">
+            <p class="mono confirmed-title">On the list from this device</p>
+
+            <ul class="confirmed-names">
+              @for (record of confirmationsFor(event.eventId); track $index) {
+                <li>
+                  <span class="confirmed-name">{{ record.fanName }}</span>
+                  @if (record.email) {
+                    <span class="confirmed-email">{{ record.email }}</span>
+                  }
+                </li>
+              }
+            </ul>
+
+            @if (state.successMessage) {
+              <p class="confirmed-note" role="status">{{ state.successMessage }}</p>
+            }
+          </div>
+        }
+
+        <!-- RSVP form -->
+        @if (!isSoldOut(event) && state.isOpen) {
+          <form class="rsvp-form" [formGroup]="state.form" (ngSubmit)="submitRsvp(event)">
+
+            <div class="fields">
+              <div class="field">
+                <label class="mono" [attr.for]="'fanName-' + event.eventId">Name</label>
+                <input
+                  [id]="'fanName-' + event.eventId"
+                  type="text"
+                  formControlName="fanName"
+                  autocomplete="name"
+                  placeholder="Ava Chen"
+                  [class.invalid]="showFieldError(event.eventId, 'fanName')"
+                  [attr.aria-invalid]="showFieldError(event.eventId, 'fanName')" />
+                @if (showFieldError(event.eventId, 'fanName')) {
+                  <p class="field-error">{{ fieldError(event.eventId, 'fanName') }}</p>
+                }
+              </div>
+
+              <div class="field">
+                <label class="mono" [attr.for]="'email-' + event.eventId">Email</label>
+                <input
+                  [id]="'email-' + event.eventId"
+                  type="email"
+                  formControlName="email"
+                  autocomplete="email"
+                  placeholder="ava@example.com"
+                  [class.invalid]="showFieldError(event.eventId, 'email')"
+                  [attr.aria-invalid]="showFieldError(event.eventId, 'email')" />
+                @if (showFieldError(event.eventId, 'email')) {
+                  <p class="field-error">{{ fieldError(event.eventId, 'email') }}</p>
+                }
+              </div>
+            </div>
+
+            <!-- Whatever the API said went wrong: full, already listed, offline -->
+            @if (state.errorMessage) {
+              <p class="notice error" role="alert">{{ state.errorMessage }}</p>
+            }
+
+            <div class="form-actions">
+              <button type="submit" class="button" [disabled]="state.isSubmitting">
+                {{ state.isSubmitting ? 'Adding…' : 'Confirm' }}
+              </button>
+              <button
+                type="button"
+                class="button ghost"
+                [disabled]="state.isSubmitting"
+                (click)="closeRsvpForm(event.eventId)">
+                Cancel
+              </button>
+            </div>
+
+          </form>
+        }
+
+      </article>
+    }
+  }
 
 </div>
