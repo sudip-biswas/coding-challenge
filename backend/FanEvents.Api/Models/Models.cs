@@ -9,8 +9,38 @@ public record Event(
     int MaxCapacity
 );
 
-// TODO: add the models you need, for example:
-//
-// public record EventWithCount(...);   // event + rsvp_count + spots_remaining
-// public record RsvpRequest(...);      // incoming POST body
-// public record Rsvp(...);             // a row from the rsvps table
+// An event plus its live RSVP tally, returned by GET /api/events.
+public record EventWithCount(
+    int EventId,
+    string Name,
+    string? Description,
+    DateTime EventDate,
+    int MaxCapacity,
+    int RsvpCount,
+    int SpotsRemaining
+);
+
+// Incoming body for POST /api/rsvp.
+// Every field is nullable so a missing or null property arrives as null and is
+// rejected with a 400 by our own validation, rather than being silently bound
+// to a default (0 / empty) that would look like a valid value.
+public record RsvpRequest(
+    int? EventId,
+    string? FanName,
+    string? Email
+);
+
+// A row from the 'rsvps' table, returned by GET /api/events/{id}/rsvps.
+public record Rsvp(
+    int RsvpId,
+    int EventId,
+    string FanName,
+    string Email,
+    DateTime CreatedAt
+);
+
+// Returned by GET /api/events/{id}/rsvps/count.
+public record RsvpCount(
+    int EventId,
+    int Count
+);

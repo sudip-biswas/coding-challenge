@@ -1,0 +1,10 @@
+bin/
+obj/
+frontend/node_modules/
+frontend/.angular/
+# Local environment — never commit secrets
+.env
+
+# Angular build output and generated config
+frontend/dist/
+frontend/src/environments/environment.ts

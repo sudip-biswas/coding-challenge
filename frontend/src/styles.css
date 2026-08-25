@@ -1,10 +1,112 @@
-* { box-sizing: border-box; margin: 0; padding: 0; }
+/* Fan Events — the door list.
+   The page borrows from the artifact an RSVP actually produces: a printed
+   guest list at a venue. Mono for anything countable, a tall grotesque for
+   the names on the bill, ink and stamp-red for the two things that matter —
+   getting on the list, and the list being closed.
 
-body {
-  font-family: system-ui, -apple-system, sans-serif;
-  background: #f8fafc;
-  color: #1e293b;
-  line-height: 1.5;
+   Dark is the same list under house lights: paper goes to stage black, the
+   ink blue lifts so it still reads, and the stamp warms rather than glares. */
+
+:root {
+  color-scheme: light dark;
+
+  /* Colour — light */
+  --paper: #edeef1;
+  --card: #ffffff;
+  --ink: #16181d;
+  --muted: #6a7079;
+  --rule: #d9dce1;
+  --rule-strong: #bfc4cb;
+  --placeholder: #a8adb5;
+  --accent: #2a34c4;
+  --accent-soft: #eef0ff;
+  --accent-text: #1f2795;
+  --stamp: #b33a2b;
+  --stamp-soft: #fbeeec;
+  --stamp-text: #7d2a20;
+
+  /* Type */
+  --display: 'Darker Grotesque', 'Arial Narrow', system-ui, sans-serif;
+  --body: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', monospace;
+
+  /* Spacing and shape */
+  --radius: 4px;
+  --page-width: 760px;
 }
 
-/* Feel free to add global styles here */
+/* Automatic by default: follow the system unless the toggle says otherwise. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --paper: #131519;
+    --card: #1a1d23;
+    --ink: #eceef2;
+    --muted: #979da8;
+    --rule: #2b3038;
+    --rule-strong: #3d444e;
+    --placeholder: #6a7079;
+    --accent: #8f97ff;
+    --accent-soft: #1d2040;
+    --accent-text: #b9beff;
+    --stamp: #ef8874;
+    --stamp-soft: #2e1c19;
+    --stamp-text: #f0a595;
+  }
+}
+
+/* An explicit choice wins in both directions. */
+:root[data-theme='dark'] {
+  --paper: #131519;
+  --card: #1a1d23;
+  --ink: #eceef2;
+  --muted: #979da8;
+  --rule: #2b3038;
+  --rule-strong: #3d444e;
+  --placeholder: #6a7079;
+  --accent: #8f97ff;
+  --accent-soft: #1d2040;
+  --accent-text: #b9beff;
+  --stamp: #ef8874;
+  --stamp-soft: #2e1c19;
+  --stamp-text: #f0a595;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  font-family: var(--body);
+  font-size: 15px;
+  background: var(--paper);
+  color: var(--ink);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* One focus treatment everywhere, so keyboard use never guesses. */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+button { font: inherit; color: inherit; }
+input { font: inherit; }
+
+/* The eyebrow voice: dates, counts, labels — anything a door list would print. */
+.mono {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
