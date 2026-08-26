@@ -3,7 +3,7 @@ using FanEvents.Api.DAL;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
-builder.Services.AddSingleton<DatabaseHelper>();
+builder.Services.AddSingleton<LocalStore>();
 builder.Services.AddCors(options =>
     options.AddPolicy("AllowFrontend", policy =>
         policy.WithOrigins("http://localhost:4200")

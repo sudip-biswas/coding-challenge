@@ -13,4 +13,142 @@
   color: #dc2626;
 }
 
-/* Add your card, form, and badge styles here */
+.search {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 15px;
+  background: #fff;
+}
+
+.search:focus {
+  outline: 2px solid #0f172a;
+  outline-offset: 1px;
+}
+
+.event-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.event-card {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.event-card.sold-out {
+  opacity: 0.85;
+}
+
+.card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.card-header h2 {
+  font-size: 18px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.badge {
+  flex-shrink: 0;
+  background: #0f172a;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  padding: 4px 8px;
+  border-radius: 999px;
+}
+
+.description {
+  color: #475569;
+  font-size: 14px;
+}
+
+.date,
+.spots {
+  font-size: 13px;
+  color: #64748b;
+}
+
+.spots {
+  font-weight: 600;
+  color: #334155;
+}
+
+.rsvp-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 8px;
+  padding-top: 12px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.rsvp-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #334155;
+}
+
+.rsvp-form input {
+  padding: 8px 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.rsvp-form input:focus {
+  outline: 2px solid #0f172a;
+  outline-offset: 1px;
+}
+
+.rsvp-form button {
+  align-self: flex-start;
+  margin-top: 4px;
+  padding: 8px 16px;
+  background: #0f172a;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.rsvp-form button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.inline-error,
+.sold-out-msg {
+  font-size: 13px;
+  color: #dc2626;
+}
+
+.success-msg {
+  margin-top: 8px;
+  padding: 10px 12px;
+  background: #ecfdf5;
+  color: #047857;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+}

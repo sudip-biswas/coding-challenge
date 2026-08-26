@@ -1,4 +1,5 @@
 using FanEvents.Api.DAL;
+using FanEvents.Api.Models;
 using Microsoft.AspNetCore.Mvc;
 
 namespace FanEvents.Api.Controllers;
@@ -7,34 +8,20 @@ namespace FanEvents.Api.Controllers;
 [Route("api")]
 public class EventsController : ControllerBase
 {
-    private readonly DatabaseHelper _db;
+    private readonly LocalStore _store;
 
-    public EventsController(DatabaseHelper db)
+    public EventsController(LocalStore store)
     {
-        _db = db;
+        _store = store;
     }
 
     // ─── Task 1 ────────────────────────────────────────────────────────────
     // GET /api/events
     // Return all events with their current RSVP count and remaining spots.
-    //
-    // Expected response shape (array):
-    // [
-    //   {
-    //     "eventId": 1,
-    //     "name": "Summer Soundwave Festival",
-    //     "description": "...",
-    //     "eventDate": "2026-09-15T18:00:00",
-    //     "maxCapacity": 200,
-    //     "rsvpCount": 12,
-    //     "spotsRemaining": 188
-    //   },
-    //   ...
-    // ]
     [HttpGet("events")]
     public IActionResult GetEvents()
     {
-        throw new NotImplementedException();
+        return Ok(_store.GetEventsWithCounts());
     }
 
     // ─── Task 2 ────────────────────────────────────────────────────────────
@@ -48,9 +35,27 @@ public class EventsController : ControllerBase
     //
     // Hint: you will need to create the 'rsvps' table yourself.
     [HttpPost("rsvp")]
-    public IActionResult CreateRsvp([FromBody] object body)
+    public IActionResult CreateRsvp([FromBody] RsvpRequest request)
     {
-        throw new NotImplementedException();
+        if (request.EventId is null or <= 0
+            || string.IsNullOrWhiteSpace(request.FanName)
+            || string.IsNullOrWhiteSpace(request.Email))
+        {
+            return BadRequest(new { message = "eventId, fanName, and a valid email are required." });
+        }
+
+        var result = _store.CreateRsvp(
+            request.EventId.Value,
+            request.FanName,
+            request.Email);
+
+        return result.Error switch
+        {
+            CreateRsvpError.EventNotFound => NotFound(new { message = "Event not found." }),
+            CreateRsvpError.EventFull => Conflict(new { message = "This event is full." }),
+            CreateRsvpError.DuplicateEmail => Conflict(new { message = "This email has already RSVP'd to this event." }),
+            _ => StatusCode(StatusCodes.Status201Created, result.Rsvp)
+        };
     }
 
     // ─── Task 3 ────────────────────────────────────────────────────────────
@@ -61,6 +66,10 @@ public class EventsController : ControllerBase
     [HttpGet("events/{id:int}/rsvps")]
     public IActionResult GetRsvps(int id)
     {
-        throw new NotImplementedException();
+        var rsvps = _store.GetRsvpsForEvent(id);
+        if (rsvps is null)
+            return NotFound(new { message = "Event not found." });
+
+        return Ok(rsvps);
     }
 }
